@@ -5,7 +5,6 @@ import pytest
 
 from src.serving.app import app
 
-
 @pytest.fixture
 def client():
     """Create a test client for the Flask application."""
