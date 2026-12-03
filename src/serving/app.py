@@ -52,6 +52,23 @@ app = Flask(__name__)
 # Enable Swagger documentation
 swagger = Swagger(app)
 
+# Feast store is created on first use, then reused by all requests
+_feature_store = None
+_feature_store_class = None
+
+
+def get_feature_store():
+    """Return a shared FeatureStore instance, creating it on first use."""
+
+    global _feature_store, _feature_store_class
+
+    # Rebuild if the FeatureStore class was swapped (tests mock it)
+    if _feature_store is None or _feature_store_class is not FeatureStore:
+        _feature_store = FeatureStore(repo_path=str(FEATURE_STORE_REPO))
+        _feature_store_class = FeatureStore
+
+    return _feature_store
+
 
 def generate_prediction(input_df: pd.DataFrame) -> dict:
     """Generate a machine failure prediction."""
@@ -285,7 +302,7 @@ def predict_from_store():
 
     # Retrieve features from Feast online store
     try:
-        store = FeatureStore(repo_path=str(FEATURE_STORE_REPO))
+        store = get_feature_store()
 
         online_features = store.get_online_features(
             features=FEAST_FEATURES,
@@ -352,7 +369,7 @@ def predict_from_store():
 
 if __name__ == "__main__":
     app.run(
-        host="127.0.0.1",
-        port=5001,
+        host=os.getenv("HOST", "127.0.0.1"),
+        port=int(os.getenv("PORT", "5001")),
         debug=False
     )
