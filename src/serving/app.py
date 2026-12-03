@@ -2,6 +2,8 @@
 """Flask API for predictive maintenance with direct and Feast-based prediction."""
 
 from pathlib import Path
+import os
+from datetime import datetime, timezone
 
 import joblib
 import pandas as pd
@@ -19,6 +21,10 @@ FEATURE_STORE_REPO = PROJECT_ROOT / "feature_store" / "feature_repo"
 
 # Load trained model pipeline
 model = joblib.load(MODEL_PATH)
+
+MODEL_NAME = os.getenv("MODEL_NAME", "predictive-maintenance-rf")
+MODEL_VERSION = os.getenv("MODEL_VERSION", "1")
+STARTED_AT = datetime.now(timezone.utc).isoformat()
 
 # Feast feature names
 FEAST_FEATURES = [
@@ -56,17 +62,17 @@ def generate_prediction(input_df: pd.DataFrame) -> dict:
         model.predict_proba(input_df)[0][1]
     )
 
-    return {
+    return{
         "prediction": prediction,
         "failure_probability": round(failure_probability, 4),
         "maintenance_alert": prediction == 1,
+        "model_version": MODEL_VERSION,
         "message": (
             "Maintenance required."
             if prediction == 1
             else "No maintenance alert."
         ),
     }
-
 
 @app.route("/health", methods=["GET"])
 def health():
@@ -87,10 +93,55 @@ def health():
             model_loaded:
               type: boolean
               example: true
+      503:
+        description: Model is not available
     """
+    if model is None:
+        return jsonify({
+            "status": "unhealthy",
+            "model_loaded": False
+        }), 503
+
     return jsonify({
         "status": "healthy",
         "model_loaded": True
+    }), 200
+
+@app.route("/model-info", methods=["GET"])
+def model_info():
+    """
+    Return model version and metadata.
+    ---
+    tags:
+      - Model
+    responses:
+      200:
+        description: Model metadata
+        schema:
+          type: object
+          properties:
+            model_name:
+              type: string
+              example: predictive-maintenance-rf
+            model_version:
+              type: string
+              example: "1"
+            algorithm:
+              type: string
+              example: RandomForestClassifier
+            input_features:
+              type: array
+              items:
+                type: string
+            started_at:
+              type: string
+    """
+    return jsonify({
+        "model_name": MODEL_NAME,
+        "model_version": MODEL_VERSION,
+        "algorithm": type(model.named_steps["classifier"]).__name__,
+        "input_features": MODEL_FEATURE_COLUMNS,
+        "started_at": STARTED_AT,
     }), 200
 
 
