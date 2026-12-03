@@ -9,6 +9,8 @@ import mlflow.sklearn
 import pandas as pd
 from sklearn.base import clone
 from sklearn.model_selection import train_test_split
+import time
+from src.models.tracking import log_lineage
 
 from src.data.preprocessing import preprocess_data
 from src.data.validation import validate_data
@@ -67,8 +69,15 @@ def main() -> None:
             parameters.update(
                 {name: str(value) for name, value in model.get_params().items()}
             )
+            log_lineage()
             mlflow.log_params(parameters)
+
+            training_start = time.perf_counter()
             train_model(model, X_fit, y_fit)
+            mlflow.log_metric(
+                "training_seconds",
+                time.perf_counter() - training_start,
+            )
             metrics, matrix = evaluate_model(model, X_validation, y_validation)
             validation_metrics[model_name] = metrics
 
@@ -104,11 +113,15 @@ def main() -> None:
         raise ValueError("Final training and test feature columns do not match.")
 
     final_model = clone(models[best_model_name])
+    final_training_start = time.perf_counter()
     train_model(final_model, X_train, y_train)
+    final_training_seconds = time.perf_counter() - final_training_start
 
     # The test set is used only for the final evaluation, not model selection.
     test_metrics, test_matrix = evaluate_model(final_model, X_test, y_test)
     with mlflow.start_run(run_name=f"final_{best_model_name}"):
+        log_lineage()
+        mlflow.log_metric("training_seconds", final_training_seconds)
         parameters = {
             "model_name": best_model_name,
             "selected_by": "validation_average_precision",

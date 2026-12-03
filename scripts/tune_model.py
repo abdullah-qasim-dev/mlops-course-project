@@ -6,6 +6,8 @@ from tempfile import TemporaryDirectory
 
 import mlflow
 import pandas as pd
+import time
+from src.models.tracking import log_lineage
 
 from sklearn.model_selection import train_test_split
 
@@ -65,7 +67,10 @@ def main() -> None:
 
     # Perform hyperparameter tuning using cross-validation.
     search = create_tuning_search()
+
+    tuning_start = time.perf_counter()
     search.fit(X_fit, y_fit)
+    tuning_seconds = time.perf_counter() - tuning_start
 
     print("\nBest parameters:")
     print(search.best_params_)
@@ -92,6 +97,8 @@ def main() -> None:
 
     # Log tuning results in MLflow.
     with mlflow.start_run(run_name="random_forest_tuning_extended"):
+        log_lineage()
+        mlflow.log_metric("tuning_seconds", tuning_seconds)
 
         mlflow.log_params(search.best_params_)
 

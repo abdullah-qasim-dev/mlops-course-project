@@ -7,6 +7,8 @@ import joblib
 import mlflow
 import mlflow.sklearn
 import pandas as pd
+import time
+from src.models.tracking import log_lineage
 
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.model_selection import train_test_split
@@ -58,7 +60,9 @@ def main() -> None:
     ])
 
     # Train using the complete training set.
+    training_start = time.perf_counter()
     final_model.fit(X_train, y_train)
+    training_seconds = time.perf_counter() - training_start
 
     # Evaluate on the untouched test set.
     test_metrics, test_matrix = evaluate_model(
@@ -91,7 +95,8 @@ def main() -> None:
 
     # Log final model and test results.
     with mlflow.start_run(run_name="final_random_forest"):
-
+        log_lineage()
+        mlflow.log_metric("training_seconds", training_seconds)
         mlflow.log_params(BEST_MODEL_PARAMETERS)
 
         mlflow.log_metrics({
