@@ -1,0 +1,10 @@
+numpy
+pandas
+scikit-learn==1.5.2
+flask
+flasgger
+joblib
+pyyaml
+feast==0.68.0
+pyarrow
+gunicorn
