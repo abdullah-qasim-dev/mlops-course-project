@@ -38,6 +38,9 @@ jobs:
 
       - name: Download Model and Data from DagsHub
         run: dvc pull
+        
+      - name: Generate Feast Feature Data
+        run: python feature_store/feature_repo/prepare_data.py
 
       - name: Run Ruff
         run: ruff check .
