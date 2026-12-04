@@ -1,0 +1,11 @@
+services:
+  api:
+    restart: always
+    init: true
+    command:
+      - gunicorn
+      - --workers
+      - "2"
+      - --bind
+      - 0.0.0.0:5001
+      - src.serving.app:app

@@ -1,0 +1,13 @@
+services:
+  api:
+    volumes:
+      - ./src:/app/src
+      - ./feature_store/feature_repo:/app/feature_store/feature_repo
+    command:
+      - gunicorn
+      - --workers
+      - "1"
+      - --reload
+      - --bind
+      - 0.0.0.0:5001
+      - src.serving.app:app
