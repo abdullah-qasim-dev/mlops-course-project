@@ -20,5 +20,6 @@
       - src/models/config.py
       - src/models/evaluate.py
       - src/models/tracking.py
+      - configs/model_params.yaml
     outs:
       - models/final_random_forest.joblib
