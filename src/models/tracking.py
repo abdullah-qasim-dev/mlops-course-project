@@ -4,11 +4,31 @@ import re
 import subprocess
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
-
+import os
 import mlflow
 
 
 ROOT_DIR = Path(__file__).resolve().parents[2]
+def configure_tracking(local_tracking_dir: Path) -> None:
+    """Configure DagsHub tracking or fall back to local SQLite."""
+
+    tracking_uri = os.getenv("MLFLOW_TRACKING_URI")
+
+    if tracking_uri:
+        mlflow.set_tracking_uri(tracking_uri)
+        print("Using remote MLflow tracking:", tracking_uri)
+
+    else:
+        local_tracking_dir.mkdir(parents=True, exist_ok=True)
+
+        tracking_database = local_tracking_dir / "mlflow.db"
+
+        mlflow.set_tracking_uri(
+            f"sqlite:///{tracking_database.as_posix()}"
+        )
+
+        print("Using local MLflow tracking.")
+        
 RAW_DATA_DVC_FILE = "data/raw/ai4i2020.csv.dvc"
 PROCESSED_DATA_DVC_FILE = "data/processed.dvc"
 

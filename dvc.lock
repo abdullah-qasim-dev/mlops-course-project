@@ -1,0 +1,71 @@
+schema: '2.0'
+stages:
+  prepare_data:
+    cmd: python -m scripts.prepare_data
+    deps:
+    - path: data/raw/ai4i2020.csv
+      hash: md5
+      md5: 1ecf8675b6a88e32ff6d7e8ebf5443ba
+      size: 404981
+    - path: scripts/prepare_data.py
+      hash: md5
+      md5: 6228ae376a82c9e182b0b77c24d33833
+      size: 3422
+    - path: src/data/preprocessing.py
+      hash: md5
+      md5: 0142f9072a5dc7a0656f57969379c81d
+      size: 1473
+    - path: src/data/validation.py
+      hash: md5
+      md5: c9aadfa2f5bea3e36e6b77587bcbe0fa
+      size: 3389
+    - path: src/features/build_features.py
+      hash: md5
+      md5: 47e537dd0b8799489e005a580396af41
+      size: 415
+    outs:
+    - path: data/processed
+      hash: md5
+      md5: bf10b5c4fc3d3253f04cbd1d4e542b93.dir
+      size: 1143990
+      nfiles: 5
+  train_final_model:
+    cmd: python -m scripts.finalize_model
+    deps:
+    - path: data/raw/ai4i2020.csv
+      hash: md5
+      md5: 1ecf8675b6a88e32ff6d7e8ebf5443ba
+      size: 404981
+    - path: scripts/finalize_model.py
+      hash: md5
+      md5: da1e8f7765f0137c290ca920925ae6d4
+      size: 3398
+    - path: src/data/preprocessing.py
+      hash: md5
+      md5: 0142f9072a5dc7a0656f57969379c81d
+      size: 1473
+    - path: src/data/validation.py
+      hash: md5
+      md5: c9aadfa2f5bea3e36e6b77587bcbe0fa
+      size: 3389
+    - path: src/features/build_features.py
+      hash: md5
+      md5: 47e537dd0b8799489e005a580396af41
+      size: 415
+    - path: src/models/config.py
+      hash: md5
+      md5: ecb1fe4548763e2a9ed21390678f88c7
+      size: 421
+    - path: src/models/evaluate.py
+      hash: md5
+      md5: 8c2e30ae3f67f9038efcff1ab061891d
+      size: 878
+    - path: src/models/tracking.py
+      hash: md5
+      md5: 841904fb04e85b0e63e525a31d4bb6a3
+      size: 2711
+    outs:
+    - path: models/final_random_forest.joblib
+      hash: md5
+      md5: 65a1c5e0e1c450fcb599bb7893966976
+      size: 4835679
