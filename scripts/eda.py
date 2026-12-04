@@ -1,3 +1,4 @@
+
 """Exploratory analysis for the AI4I 2020 predictive maintenance dataset."""
 
 from pathlib import Path
@@ -5,7 +6,6 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import pandas as pd
 import seaborn as sns
-
 
 ROOT_DIR = Path(__file__).resolve().parents[1]
 DATA_PATH = ROOT_DIR / "data" / "raw" / "ai4i2020.csv"
@@ -22,10 +22,17 @@ def save_target_distribution(data: pd.DataFrame) -> None:
     percentages = counts / len(data) * 100
 
     fig, ax = plt.subplots(figsize=(7, 5))
-    bars = ax.bar(["No failure (0)", "Failure (1)"], counts.values, color=["#4C78A8", "#E45756"])
+    bars = ax.bar(
+        ["No failure (0)", "Failure (1)"],
+        counts.values,
+        color=["#4C78A8", "#E45756"],
+    )
     ax.bar_label(
         bars,
-        labels=[f"{count:,} ({percentage:.2f}%)" for count, percentage in zip(counts, percentages)],
+        labels=[
+            f"{count:,} ({percentage:.2f}%)"
+            for count, percentage in zip(counts, percentages)
+        ],
         padding=4,
     )
     ax.set_title("Machine Failure Distribution")
@@ -58,15 +65,30 @@ def save_numerical_outliers(data: pd.DataFrame, features: list[str]) -> None:
 
 def save_machine_type_analysis(data: pd.DataFrame) -> None:
     type_counts = data["Type"].value_counts().sort_index()
-    failure_rates = data.groupby("Type", observed=False)[TARGET].mean().reindex(type_counts.index) * 100
+    failure_rates = (
+        data.groupby("Type", observed=False)[TARGET]
+        .mean()
+        .reindex(type_counts.index)
+        * 100
+    )
 
     fig, axes = plt.subplots(1, 2, figsize=(12, 5))
-    sns.barplot(x=type_counts.index, y=type_counts.values, ax=axes[0], color="#4C78A8")
+    sns.barplot(
+        x=type_counts.index,
+        y=type_counts.values,
+        ax=axes[0],
+        color="#4C78A8",
+    )
     axes[0].set_title("Machine Type Counts")
     axes[0].set_xlabel("Machine type")
     axes[0].set_ylabel("Number of records")
 
-    sns.barplot(x=failure_rates.index, y=failure_rates.values, ax=axes[1], color="#F58518")
+    sns.barplot(
+        x=failure_rates.index,
+        y=failure_rates.values,
+        ax=axes[1],
+        color="#F58518",
+    )
     axes[1].set_title("Machine Failure Rate by Type")
     axes[1].set_xlabel("Machine type")
     axes[1].set_ylabel("Failure rate (%)")
@@ -152,7 +174,8 @@ def create_report(data: pd.DataFrame, numerical_features: list[str]) -> None:
     failure_by_type = failure_by_type.round(2)
 
     feature_correlations = (
-        data[numerical_features].corrwith(data[TARGET])
+        data[numerical_features]
+        .corrwith(data[TARGET])
         .sort_values(key=lambda values: values.abs(), ascending=False)
         .round(3)
     )
@@ -187,17 +210,30 @@ def create_report(data: pd.DataFrame, numerical_features: list[str]) -> None:
         "",
         "## Key findings",
         "",
-        f"- {failure_count:,} of {row_count:,} records show machine failure ({failure_rate:.2f}%); "
-        f"the non-failure to failure ratio is {imbalance_ratio:.1f}:1.",
-        f"- **{strongest_correlated_feature}** has the largest absolute Pearson correlation with "
-        f"machine failure (r={feature_correlations.loc[strongest_correlated_feature]:.3f}); "
-        "this is an association, not causation.",
-        f"- **{most_outliers_feature}** has the most IQR outliers "
-        f"({int(outlier_summary.loc[most_outliers_feature, 'Outlier count']):,}).",
-        f"- **{most_common_failure_mode}** is the most frequently flagged failure mode "
-        f"({int(mode_summary.loc[most_common_failure_mode, 'Records with mode']):,} records).",
-        f"- Type **{highest_failure_type}** has the highest observed failure rate "
-        f"({failure_by_type.loc[highest_failure_type, 'failure_rate']:.2f}%).",
+        (
+            f"- {failure_count:,} of {row_count:,} records show machine failure "
+            f"({failure_rate:.2f}%); the non-failure to failure ratio is "
+            f"{imbalance_ratio:.1f}:1."
+        ),
+        (
+            f"- **{strongest_correlated_feature}** has the largest absolute Pearson "
+            f"correlation with machine failure "
+            f"(r={feature_correlations.loc[strongest_correlated_feature]:.3f}); "
+            "this is an association, not causation."
+        ),
+        (
+            f"- **{most_outliers_feature}** has the most IQR outliers "
+            f"({int(outlier_summary.loc[most_outliers_feature, 'Outlier count']):,})."
+        ),
+        (
+            f"- **{most_common_failure_mode}** is the most frequently flagged "
+            f"failure mode "
+            f"({int(mode_summary.loc[most_common_failure_mode, 'Records with mode']):,} records)."
+        ),
+        (
+            f"- Type **{highest_failure_type}** has the highest observed failure "
+            f"rate ({failure_by_type.loc[highest_failure_type, 'failure_rate']:.2f}%)."
+        ),
         "",
         "## Dataset overview",
         "",
@@ -290,8 +326,10 @@ def create_report(data: pd.DataFrame, numerical_features: list[str]) -> None:
         "",
         "## Scope",
         "",
-        "This phase is exploratory only. The raw CSV was read without modification; no preprocessing, "
-        "feature engineering, or model training was performed.",
+        (
+            "This phase is exploratory only. The raw CSV was read without modification; "
+            "no preprocessing, feature engineering, or model training was performed."
+        ),
         "",
     ]
     REPORT_PATH.write_text("\n".join(lines), encoding="utf-8")
@@ -305,7 +343,9 @@ def main() -> None:
     required_columns = {"Type", TARGET, *FAILURE_MODES}
     missing_columns = required_columns.difference(data.columns)
     if missing_columns:
-        raise ValueError(f"Dataset is missing required columns: {', '.join(sorted(missing_columns))}")
+        raise ValueError(
+            f"Dataset is missing required columns: {', '.join(sorted(missing_columns))}"
+        )
 
     excluded_columns = {TARGET, *FAILURE_MODES}
     excluded_columns.update(IDENTIFIER_COLUMNS)

@@ -1,6 +1,8 @@
 from pathlib import Path
+
 import pandas as pd
 from ucimlrepo import fetch_ucirepo
+
 
 def download_dataset():
     print("Downloading AI4I 2020 dataset from UCI...")

@@ -4,7 +4,6 @@ import pandas as pd
 import pytest
 from feast import FeatureStore
 
-
 ROOT_DIR = Path(__file__).resolve().parents[1]
 
 REPO_PATH = ROOT_DIR / "feature_store" / "feature_repo"

@@ -1,7 +1,7 @@
 import pandas as pd
 
-from src.features.build_features import build_features
 from src.data.validation import MODEL_FEATURE_COLUMNS, TARGET_COLUMN
+from src.features.build_features import build_features
 
 
 def test_build_features():
@@ -41,6 +41,6 @@ def test_build_features_preserves_target_values():
         "Machine failure": [0, 1],
     })
 
-    X, y = build_features(data)
+    _X, y = build_features(data)
 
     assert y.tolist() == [0, 1]

@@ -1,12 +1,12 @@
 """Helpers that record code and data lineage on MLflow runs."""
 
+import os
 import re
 import subprocess
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
-import os
-import mlflow
 
+import mlflow
 
 ROOT_DIR = Path(__file__).resolve().parents[2]
 def configure_tracking(local_tracking_dir: Path) -> None:

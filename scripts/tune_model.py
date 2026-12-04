@@ -1,22 +1,20 @@
 
 """Tune Random Forest and track results with MLflow."""
 
+import time
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import mlflow
 import pandas as pd
-import time
-from src.models.tracking import log_lineage
-
 from sklearn.model_selection import train_test_split
 
 from src.data.validation import validate_data
 from src.features.build_features import build_features
 from src.models.config import RANDOM_STATE
 from src.models.evaluate import evaluate_model
+from src.models.tracking import log_lineage
 from src.models.tune import create_tuning_search
-
 
 ROOT_DIR = Path(__file__).resolve().parents[1]
 

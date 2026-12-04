@@ -8,7 +8,6 @@ from sklearn.pipeline import Pipeline
 from src.data.preprocessing import create_preprocessor
 from src.models.config import RANDOM_STATE
 
-
 TUNING_ITERATIONS = 40
 CV_FOLDS = 5
 

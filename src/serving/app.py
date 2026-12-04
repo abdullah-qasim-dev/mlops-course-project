@@ -1,18 +1,17 @@
 
 """Flask API for predictive maintenance with direct and Feast-based prediction."""
 
-from pathlib import Path
 import os
-from datetime import datetime, timezone
+from datetime import UTC, datetime
+from pathlib import Path
 
 import joblib
 import pandas as pd
-from flask import Flask, jsonify, request
-from flasgger import Swagger
 from feast import FeatureStore
+from flasgger import Swagger
+from flask import Flask, jsonify, request
 
 from src.data.validation import MODEL_FEATURE_COLUMNS, NUMERICAL_FEATURES
-
 
 # Project paths
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -24,7 +23,7 @@ model = joblib.load(MODEL_PATH)
 
 MODEL_NAME = os.getenv("MODEL_NAME", "predictive-maintenance-rf")
 MODEL_VERSION = os.getenv("MODEL_VERSION", "1")
-STARTED_AT = datetime.now(timezone.utc).isoformat()
+STARTED_AT = datetime.now(UTC).isoformat()
 
 # Feast feature names
 FEAST_FEATURES = [

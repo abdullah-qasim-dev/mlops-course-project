@@ -1,25 +1,23 @@
 
 """Train and evaluate the final tuned Random Forest model."""
 
+import time
 from pathlib import Path
 
 import joblib
 import mlflow
 import mlflow.sklearn
 import pandas as pd
-import time
-from src.models.tracking import log_lineage, configure_tracking
-
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.model_selection import train_test_split
 from sklearn.pipeline import Pipeline
 
-from src.data.validation import validate_data
 from src.data.preprocessing import create_preprocessor
+from src.data.validation import validate_data
 from src.features.build_features import build_features
 from src.models.config import BEST_MODEL_PARAMETERS, RANDOM_STATE
 from src.models.evaluate import evaluate_model
-
+from src.models.tracking import configure_tracking, log_lineage
 
 ROOT_DIR = Path(__file__).resolve().parents[1]
 

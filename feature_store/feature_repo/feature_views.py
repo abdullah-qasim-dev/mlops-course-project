@@ -1,11 +1,9 @@
 
 from datetime import timedelta
 
+from entities import machine_record
 from feast import FeatureView, Field, FileSource
 from feast.types import Float32, Int64, String
-
-from entities import machine_record
-
 
 machine_source = FileSource(
     name="machine_sensor_source",

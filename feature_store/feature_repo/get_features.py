@@ -6,7 +6,6 @@ from pathlib import Path
 import pandas as pd
 from feast import FeatureStore
 
-
 REPO_PATH = Path(__file__).resolve().parent
 DATA_PATH = REPO_PATH / "data" / "machine_features.parquet"
 OUTPUT_PATH = REPO_PATH / "data" / "historical_features.parquet"

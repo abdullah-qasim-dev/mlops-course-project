@@ -3,13 +3,11 @@ from pathlib import Path
 import joblib
 import pandas as pd
 import pytest
-
 from sklearn.model_selection import train_test_split
 
 from src.data.validation import validate_data
 from src.features.build_features import build_features
 from src.models.evaluate import evaluate_model
-
 
 ROOT_DIR = Path(__file__).resolve().parents[1]
 
