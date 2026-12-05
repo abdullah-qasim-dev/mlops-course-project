@@ -32,16 +32,23 @@ services:
       - mlflow_data:/mlflow
     restart: unless-stopped
 
-  # Prometheus Monitoring (Optional)
+   # Prometheus Monitoring (Optional)
   prometheus:
     image: prom/prometheus:latest
     container_name: predictive-prometheus
     ports:
       - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+    depends_on:
+      - api
+    restart: unless-stopped
     profiles:
       - monitoring
 
-  # Grafana Dashboard (Optional)
+    # Grafana Dashboard (Optional)
   grafana:
     image: grafana/grafana:latest
     container_name: predictive-grafana
@@ -49,6 +56,10 @@ services:
       - "3000:3000"
     volumes:
       - grafana_data:/var/lib/grafana
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+    depends_on:
+      - prometheus
+    restart: unless-stopped
     profiles:
       - monitoring
 
