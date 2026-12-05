@@ -8,3 +8,4 @@ pyyaml
 feast==0.68.0
 pyarrow
 gunicorn
+prometheus-client

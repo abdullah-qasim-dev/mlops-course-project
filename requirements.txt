@@ -14,3 +14,4 @@ seaborn
 feast==0.68.0
 pyarrow
 gunicorn; sys_platform != "win32"
+prometheus-client
