@@ -82,6 +82,7 @@ jobs:
       - name: Build Docker Image
         run: docker build -f Dockerfile.api -t predictive-maintenance-api .
 
+
   trivy-scan:
     name: Trivy Security Scan
     runs-on: ubuntu-latest
