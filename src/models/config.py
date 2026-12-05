@@ -1,18 +1,20 @@
+"""Load model configuration from YAML."""
 
-"""Selected hyperparameters for the final Random Forest model."""
+from pathlib import Path
 
-RANDOM_STATE = 42
+import yaml
 
-BEST_MODEL_PARAMETERS = {
-    "n_estimators": 400,
-    "min_samples_split": 5,
-    "min_samples_leaf": 1,
-    "max_samples": 0.7,
-    "max_features": None,
-    "max_depth": 20,
-    "criterion": "log_loss",
-    "class_weight": {0: 1, 1: 5},
-    "bootstrap": True,
-    "random_state": RANDOM_STATE,
-    "n_jobs": 2,
-}
+CONFIG_PATH = (
+    Path(__file__).resolve().parents[2]
+    / "configs"
+    / "model_params.yaml"
+)
+
+with open(CONFIG_PATH, "r", encoding="utf-8") as file:
+    CONFIG = yaml.safe_load(file)
+
+RANDOM_STATE = CONFIG["random_state"]
+
+BEST_MODEL_PARAMETERS = CONFIG["best_model_parameters"]
+BEST_MODEL_PARAMETERS["random_state"] = RANDOM_STATE
+BEST_MODEL_PARAMETERS["n_jobs"] = 2

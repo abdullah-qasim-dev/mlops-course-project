@@ -1,16 +1,17 @@
 
 """Flask API for predictive maintenance with direct and Feast-based prediction."""
 
+import os
+from datetime import UTC, datetime
 from pathlib import Path
 
 import joblib
 import pandas as pd
-from flask import Flask, jsonify, request
-from flasgger import Swagger
 from feast import FeatureStore
+from flasgger import Swagger
+from flask import Flask, jsonify, request
 
 from src.data.validation import MODEL_FEATURE_COLUMNS, NUMERICAL_FEATURES
-
 
 # Project paths
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -19,6 +20,10 @@ FEATURE_STORE_REPO = PROJECT_ROOT / "feature_store" / "feature_repo"
 
 # Load trained model pipeline
 model = joblib.load(MODEL_PATH)
+
+MODEL_NAME = os.getenv("MODEL_NAME", "predictive-maintenance-rf")
+MODEL_VERSION = os.getenv("MODEL_VERSION", "1")
+STARTED_AT = datetime.now(UTC).isoformat()
 
 # Feast feature names
 FEAST_FEATURES = [
@@ -46,6 +51,23 @@ app = Flask(__name__)
 # Enable Swagger documentation
 swagger = Swagger(app)
 
+# Feast store is created on first use, then reused by all requests
+_feature_store = None
+_feature_store_class = None
+
+
+def get_feature_store():
+    """Return a shared FeatureStore instance, creating it on first use."""
+
+    global _feature_store, _feature_store_class
+
+    # Rebuild if the FeatureStore class was swapped (tests mock it)
+    if _feature_store is None or _feature_store_class is not FeatureStore:
+        _feature_store = FeatureStore(repo_path=str(FEATURE_STORE_REPO))
+        _feature_store_class = FeatureStore
+
+    return _feature_store
+
 
 def generate_prediction(input_df: pd.DataFrame) -> dict:
     """Generate a machine failure prediction."""
@@ -56,17 +78,17 @@ def generate_prediction(input_df: pd.DataFrame) -> dict:
         model.predict_proba(input_df)[0][1]
     )
 
-    return {
+    return{
         "prediction": prediction,
         "failure_probability": round(failure_probability, 4),
         "maintenance_alert": prediction == 1,
+        "model_version": MODEL_VERSION,
         "message": (
             "Maintenance required."
             if prediction == 1
             else "No maintenance alert."
         ),
     }
-
 
 @app.route("/health", methods=["GET"])
 def health():
@@ -87,10 +109,55 @@ def health():
             model_loaded:
               type: boolean
               example: true
+      503:
+        description: Model is not available
     """
+    if model is None:
+        return jsonify({
+            "status": "unhealthy",
+            "model_loaded": False
+        }), 503
+
     return jsonify({
         "status": "healthy",
         "model_loaded": True
+    }), 200
+
+@app.route("/model-info", methods=["GET"])
+def model_info():
+    """
+    Return model version and metadata.
+    ---
+    tags:
+      - Model
+    responses:
+      200:
+        description: Model metadata
+        schema:
+          type: object
+          properties:
+            model_name:
+              type: string
+              example: predictive-maintenance-rf
+            model_version:
+              type: string
+              example: "1"
+            algorithm:
+              type: string
+              example: RandomForestClassifier
+            input_features:
+              type: array
+              items:
+                type: string
+            started_at:
+              type: string
+    """
+    return jsonify({
+        "model_name": MODEL_NAME,
+        "model_version": MODEL_VERSION,
+        "algorithm": type(model.named_steps["classifier"]).__name__,
+        "input_features": MODEL_FEATURE_COLUMNS,
+        "started_at": STARTED_AT,
     }), 200
 
 
@@ -234,7 +301,7 @@ def predict_from_store():
 
     # Retrieve features from Feast online store
     try:
-        store = FeatureStore(repo_path=str(FEATURE_STORE_REPO))
+        store = get_feature_store()
 
         online_features = store.get_online_features(
             features=FEAST_FEATURES,
@@ -301,7 +368,7 @@ def predict_from_store():
 
 if __name__ == "__main__":
     app.run(
-        host="127.0.0.1",
-        port=5001,
+        host=os.getenv("HOST", "127.0.0.1"),
+        port=int(os.getenv("PORT", "5001")),
         debug=False
     )

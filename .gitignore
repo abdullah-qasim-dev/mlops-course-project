@@ -21,3 +21,11 @@ Thumbs.db
 
 # ML experiments
 mlruns/
+
+
+# Local DagsHub credential helper scripts
+get_dagshub_credentials.py
+load_dagshub_credentials.py
+
+# Temporary connection test
+test_dagshub_mlflow.py

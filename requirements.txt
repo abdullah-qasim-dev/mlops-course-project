@@ -1,6 +1,6 @@
 numpy
 pandas
-scikit-learn
+scikit-learn==1.5.2
 ucimlrepo
 dvc
 mlflow
@@ -13,3 +13,4 @@ matplotlib
 seaborn
 feast==0.68.0
 pyarrow
+gunicorn; sys_platform != "win32"

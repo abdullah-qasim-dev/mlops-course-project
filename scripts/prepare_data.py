@@ -7,9 +7,8 @@ import pandas as pd
 from sklearn.model_selection import train_test_split
 
 from src.data.preprocessing import preprocess_data
-from src.data.validation import IDENTIFIER_COLUMNS, FAILURE_MODE_COLUMNS, validate_data
+from src.data.validation import FAILURE_MODE_COLUMNS, IDENTIFIER_COLUMNS, validate_data
 from src.features.build_features import build_features
-
 
 ROOT_DIR = Path(__file__).resolve().parents[1]
 RAW_DATA_PATH = ROOT_DIR / "data" / "raw" / "ai4i2020.csv"

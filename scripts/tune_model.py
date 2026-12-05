@@ -1,20 +1,20 @@
 
 """Tune Random Forest and track results with MLflow."""
 
+import time
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import mlflow
 import pandas as pd
-
 from sklearn.model_selection import train_test_split
 
 from src.data.validation import validate_data
 from src.features.build_features import build_features
 from src.models.config import RANDOM_STATE
 from src.models.evaluate import evaluate_model
+from src.models.tracking import log_lineage
 from src.models.tune import create_tuning_search
-
 
 ROOT_DIR = Path(__file__).resolve().parents[1]
 
@@ -65,7 +65,10 @@ def main() -> None:
 
     # Perform hyperparameter tuning using cross-validation.
     search = create_tuning_search()
+
+    tuning_start = time.perf_counter()
     search.fit(X_fit, y_fit)
+    tuning_seconds = time.perf_counter() - tuning_start
 
     print("\nBest parameters:")
     print(search.best_params_)
@@ -92,6 +95,8 @@ def main() -> None:
 
     # Log tuning results in MLflow.
     with mlflow.start_run(run_name="random_forest_tuning_extended"):
+        log_lineage()
+        mlflow.log_metric("tuning_seconds", tuning_seconds)
 
         mlflow.log_params(search.best_params_)
 

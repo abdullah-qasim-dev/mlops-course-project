@@ -229,3 +229,58 @@ def test_predict_from_store_unavailable(client, monkeypatch):
 
     data = response.get_json()
     assert "Unable to retrieve features" in data["error"]
+
+def test_model_info_endpoint(client):
+    """Test that model metadata is returned."""
+
+    response = client.get("/model-info")
+
+    assert response.status_code == 200
+
+    data = response.get_json()
+    assert data["model_name"]
+    assert data["model_version"]
+    assert data["algorithm"] == "RandomForestClassifier"
+    assert "Torque" in data["input_features"]
+    assert "started_at" in data
+
+
+def test_predict_includes_model_version(client):
+    """Test that predictions report the model version used."""
+
+    response = client.post("/predict", json=VALID_INPUT)
+
+    assert response.status_code == 200
+    assert "model_version" in response.get_json()   
+
+
+
+def test_feature_store_is_created_once(client, monkeypatch):
+    """Test that the Feast store is shared across requests."""
+
+    created = []
+
+    class CountingFeatureStore:
+        def __init__(self, repo_path):
+            created.append(repo_path)
+
+        def get_online_features(self, features, entity_rows):
+            class Result:
+                def to_dict(self):
+                    return VALID_ONLINE_FEATURES
+
+            return Result()
+
+    monkeypatch.setattr(
+        "src.serving.app.FeatureStore",
+        CountingFeatureStore,
+    )
+
+    for _ in range(3):
+        response = client.post(
+            "/predict-from-store",
+            json={"machine_record_id": "record_000001"},
+        )
+        assert response.status_code == 200
+
+    assert len(created) == 1

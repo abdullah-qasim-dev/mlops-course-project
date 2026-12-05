@@ -1,23 +1,23 @@
 
 """Train and evaluate the final tuned Random Forest model."""
 
+import time
 from pathlib import Path
 
 import joblib
 import mlflow
 import mlflow.sklearn
 import pandas as pd
-
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.model_selection import train_test_split
 from sklearn.pipeline import Pipeline
 
-from src.data.validation import validate_data
 from src.data.preprocessing import create_preprocessor
+from src.data.validation import validate_data
 from src.features.build_features import build_features
 from src.models.config import BEST_MODEL_PARAMETERS, RANDOM_STATE
 from src.models.evaluate import evaluate_model
-
+from src.models.tracking import configure_tracking, log_lineage
 
 ROOT_DIR = Path(__file__).resolve().parents[1]
 
@@ -58,7 +58,9 @@ def main() -> None:
     ])
 
     # Train using the complete training set.
+    training_start = time.perf_counter()
     final_model.fit(X_train, y_train)
+    training_seconds = time.perf_counter() - training_start
 
     # Evaluate on the untouched test set.
     test_metrics, test_matrix = evaluate_model(
@@ -79,19 +81,14 @@ def main() -> None:
     model_path = MODEL_DIR / "final_random_forest.joblib"
     joblib.dump(final_model, model_path)
 
-    # Configure MLflow tracking.
-    TRACKING_DIR.mkdir(parents=True, exist_ok=True)
+    configure_tracking(TRACKING_DIR)
 
-    tracking_database = TRACKING_DIR / "mlflow.db"
-
-    mlflow.set_tracking_uri(
-        f"sqlite:///{tracking_database.as_posix()}"
-    )
     mlflow.set_experiment(EXPERIMENT_NAME)
 
     # Log final model and test results.
     with mlflow.start_run(run_name="final_random_forest"):
-
+        log_lineage()
+        mlflow.log_metric("training_seconds", training_seconds)
         mlflow.log_params(BEST_MODEL_PARAMETERS)
 
         mlflow.log_metrics({
@@ -108,10 +105,11 @@ def main() -> None:
         )
 
         mlflow.sklearn.log_model(
-            final_model,
-            name="model",
-            skops_trusted_types=["sklearn.tree._tree.Tree"],
-        )
+          final_model,
+          name="model",
+          skops_trusted_types=[
+        "sklearn.tree._tree.Tree",
+        "sklearn.compose._column_transformer._RemainderColsList",],)
 
     print("\nFinal model saved at:")
     print(model_path)

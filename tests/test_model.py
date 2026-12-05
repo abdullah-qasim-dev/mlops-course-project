@@ -8,7 +8,6 @@ import pandas as pd
 
 from src.data.validation import MODEL_FEATURE_COLUMNS
 
-
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 MODEL_PATH = PROJECT_ROOT / "models" / "final_random_forest.joblib"
 
