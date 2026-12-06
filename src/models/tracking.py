@@ -1,3 +1,4 @@
+
 """Helpers that record code and data lineage on MLflow runs."""
 
 import os
@@ -8,7 +9,13 @@ from pathlib import Path
 
 import mlflow
 
+
 ROOT_DIR = Path(__file__).resolve().parents[2]
+
+RAW_DATA_DVC_FILE = "data/raw/ai4i2020.csv.dvc"
+PROCESSED_DATA_DVC_FILE = "data/processed.dvc"
+
+
 def configure_tracking(local_tracking_dir: Path) -> None:
     """Configure DagsHub tracking or fall back to local SQLite."""
 
@@ -28,9 +35,6 @@ def configure_tracking(local_tracking_dir: Path) -> None:
         )
 
         print("Using local MLflow tracking.")
-        
-RAW_DATA_DVC_FILE = "data/raw/ai4i2020.csv.dvc"
-PROCESSED_DATA_DVC_FILE = "data/processed.dvc"
 
 
 def _run_git(*args: str) -> str:
@@ -57,7 +61,11 @@ def git_is_dirty() -> str:
     """Return 'true' if tracked files have uncommitted changes."""
 
     try:
-        changes = _run_git("status", "--porcelain", "--untracked-files=no")
+        changes = _run_git(
+            "status",
+            "--porcelain",
+            "--untracked-files=no",
+        )
     except (OSError, subprocess.CalledProcessError):
         return "unknown"
 
@@ -68,11 +76,13 @@ def dvc_md5(dvc_file: str | Path) -> str:
     """Read the data hash stored in a .dvc pointer file."""
 
     try:
-        text = (ROOT_DIR / dvc_file).read_text(encoding="utf-8")
+        file_path = ROOT_DIR / dvc_file
+        file_text = file_path.read_text(encoding="utf-8")
     except OSError:
         return "unknown"
 
-    match = re.search(r"md5:\s*(\S+)", text)
+    match = re.search(r"md5:\s*(\S+)", file_text)
+
     return match.group(1) if match else "unknown"
 
 
