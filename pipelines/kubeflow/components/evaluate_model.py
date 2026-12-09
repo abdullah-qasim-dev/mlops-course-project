@@ -1,5 +1,5 @@
 
-from kfp.dsl import component, Dataset, Input, Metrics, Model, Output
+from kfp.dsl import Dataset, Input, Metrics, Model, Output, component
 
 
 @component(
@@ -19,7 +19,6 @@ def evaluate_model(
 ):
     import joblib
     import pandas as pd
-
     from sklearn.metrics import (
         average_precision_score,
         confusion_matrix,

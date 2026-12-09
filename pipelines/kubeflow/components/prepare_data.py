@@ -1,5 +1,5 @@
 
-from kfp.dsl import component, Dataset, Input, Output
+from kfp.dsl import Dataset, Input, Output, component
 
 
 @component(
