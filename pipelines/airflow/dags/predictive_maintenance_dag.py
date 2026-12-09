@@ -1,7 +1,7 @@
 import json
 import os
 import sys
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import joblib
@@ -19,12 +19,12 @@ if not PROJECT_ROOT.exists():
 
 sys.path.insert(0, str(PROJECT_ROOT))
 
+from src.data.preprocessing import create_preprocessor
 from src.data.validation import (
     MODEL_FEATURE_COLUMNS,
     TARGET_COLUMN,
     validate_data,
 )
-from src.data.preprocessing import create_preprocessor
 from src.models.config import BEST_MODEL_PARAMETERS, RANDOM_STATE
 from src.models.evaluate import evaluate_model
 
@@ -127,7 +127,7 @@ with DAG(
     dag_id="predictive_maintenance_training",
     default_args=default_args,
     description="Predictive maintenance model training and evaluation",
-    start_date=datetime(2026, 12, 7, tzinfo=timezone.utc),
+    start_date=datetime(2026, 12, 7, tzinfo=UTC),
     schedule=None,
     catchup=False,
     tags=["mlops", "predictive-maintenance"],

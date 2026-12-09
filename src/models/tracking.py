@@ -9,7 +9,6 @@ from pathlib import Path
 
 import mlflow
 
-
 ROOT_DIR = Path(__file__).resolve().parents[2]
 
 RAW_DATA_DVC_FILE = "data/raw/ai4i2020.csv.dvc"

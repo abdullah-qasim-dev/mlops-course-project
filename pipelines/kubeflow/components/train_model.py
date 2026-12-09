@@ -1,5 +1,5 @@
 
-from kfp.dsl import component, Dataset, Input, Model, Output
+from kfp.dsl import Dataset, Input, Model, Output, component
 
 
 @component(
@@ -18,12 +18,11 @@ def train_model(
     model_config: Input[Dataset],
     trained_model: Output[Model],
 ):
+    from urllib.parse import unquote, urlparse
+
     import joblib
     import pandas as pd
     import yaml
-    from pathlib import Path
-    from urllib.parse import unquote, urlparse
-
     from sklearn.compose import ColumnTransformer
     from sklearn.ensemble import RandomForestClassifier
     from sklearn.pipeline import Pipeline

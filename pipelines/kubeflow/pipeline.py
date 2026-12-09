@@ -2,9 +2,9 @@
 from kfp import compiler, dsl
 from kfp.dsl import Dataset
 
+from pipelines.kubeflow.components.evaluate_model import evaluate_model
 from pipelines.kubeflow.components.prepare_data import prepare_data
 from pipelines.kubeflow.components.train_model import train_model
-from pipelines.kubeflow.components.evaluate_model import evaluate_model
 
 
 @dsl.pipeline(
