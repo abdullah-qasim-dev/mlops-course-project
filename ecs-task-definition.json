@@ -1,0 +1,68 @@
+﻿{
+    "containerDefinitions":  [
+                                 {
+                                     "name":  "predictive-maintenance-api",
+                                     "image":  "325076836050.dkr.ecr.ap-southeast-2.amazonaws.com/mlops-predictive-maintenance-api:latest",
+                                     "cpu":  0,
+                                     "portMappings":  [
+                                                          {
+                                                              "containerPort":  5001,
+                                                              "hostPort":  5001,
+                                                              "protocol":  "tcp",
+                                                              "name":  "predictive-maintenance-api-5001-tcp",
+                                                              "appProtocol":  "http"
+                                                          }
+                                                      ],
+                                     "essential":  true,
+                                     "environment":  [
+
+                                                     ],
+                                     "environmentFiles":  [
+
+                                                          ],
+                                     "mountPoints":  [
+
+                                                     ],
+                                     "volumesFrom":  [
+
+                                                     ],
+                                     "ulimits":  [
+
+                                                 ],
+                                     "logConfiguration":  {
+                                                              "logDriver":  "awslogs",
+                                                              "options":  {
+                                                                              "awslogs-group":  "/ecs/mlops-predictive-maintenance-api",
+                                                                              "awslogs-region":  "ap-southeast-2",
+                                                                              "awslogs-stream-prefix":  "ecs"
+                                                                          },
+                                                              "secretOptions":  [
+
+                                                                                ]
+                                                          },
+                                     "systemControls":  [
+
+                                                        ]
+                                 }
+                             ],
+    "family":  "mlops-predictive-maintenance-task",
+    "taskRoleArn":  "arn:aws:iam::325076836050:role/ecsTaskExecutionRole",
+    "executionRoleArn":  "arn:aws:iam::325076836050:role/ecsTaskExecutionRole",
+    "networkMode":  "awsvpc",
+    "volumes":  [
+
+                ],
+    "placementConstraints":  [
+
+                             ],
+    "runtimePlatform":  {
+                            "cpuArchitecture":  "X86_64",
+                            "operatingSystemFamily":  "LINUX"
+                        },
+    "requiresCompatibilities":  [
+                                    "FARGATE"
+                                ],
+    "cpu":  "256",
+    "memory":  "1024",
+    "enableFaultInjection":  false
+}
